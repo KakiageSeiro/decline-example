@@ -6,3 +6,5 @@ lazy val root = (project in file("."))
   .settings(
     name := "decline-example"
   )
+
+libraryDependencies += "com.monovore" %% "decline" % "2.5.0"
