@@ -1,4 +1,5 @@
 import cats.syntax.all.*
+import cats.data.Validated
 import com.monovore.decline.*
 import java.nio.file.Path
 
@@ -21,7 +22,13 @@ object HelloWorldLogic {
   private object HelloWorldOpts {
     // Opts.optionで、コマンドのオプションを定義する。
     // `run --target Kakiage`のようにオプションの後に引数をとる。デフォルト値をwithDefaultで指定できる
-    val userOpt: Opts[String] = Opts.option[String]("target", help = "挨拶する対象を入力してください").withDefault("world")
+    val userOpt: Opts[String] =
+      Opts.option[String]("target", help = "挨拶する対象を入力してください")
+        .withDefault("world")
+        .mapValidated { user =>
+          if (user.nonEmpty) Validated.valid(user)
+          else Validated.invalidNel("ユーザー名は空にできません")
+        }
 
     // `run --quiet`のようにオプション名だけで有効になる。指定しない場合はorFalseでfalseにしている
     val quietOpt: Opts[Boolean] = Opts.flag("quiet", help = "trueで静かにします").orFalse
@@ -41,7 +48,12 @@ object HelloWorldLogic {
      * `--lines <count>, -n <count>`
      */
     val linesOpt: Opts[Int] =
-      Opts.option[Int]("lines", short = "n", metavar = "count", help = "あいさつの回数を指定してね").withDefault(1)
+      Opts.option[Int]("lines", short = "n", metavar = "count", help = "あいさつの回数を指定してね")
+        .withDefault(1)
+        .mapValidated { lines =>
+          if (lines <= 5) Validated.valid(lines)
+          else Validated.invalidNel("繰り返し回数は5以下にしてください")
+        }
 
     /**
      * 位置引数という、`run /sample/file1`のようにオプション名を指定せずにとる引数
@@ -78,6 +90,7 @@ object HelloWorldLogic {
   import HelloWorldOpts.*
 
   def outputOpts(): Opts[List[String]] = {
+    // 各オプションの定義部分でバリデーションを行っているため、 ここではmapNで組み合わせるだけでエラーが自動的に累積される
     (userOpt, quietOpt, linesOpt, maybeFilePathOpt, epithetsOpt, prefixOpt).mapN { (user, quiet, lines, maybeFilePath, epithets, prefix) =>
       generateOutput(user, quiet, lines, maybeFilePath, epithets, prefix)
     }

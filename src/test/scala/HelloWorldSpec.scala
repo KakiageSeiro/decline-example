@@ -90,6 +90,27 @@ class HelloWorldSpec extends AnyFreeSpec with Matchers {
       result.toOption should be(Some(List("こんにちは〜〜 かきあげ!")))
     }
 
+    // バリデーション（mapValidated）のテスト■■■■■■■■■■■■■■■■■■■
+    "ユーザー名が空の場合はエラーを返す" in {
+      val result = cmd.parse(Seq("--target", ""))
+      result.isLeft should be(true)
+      result.swap.toOption.get.toString should include("ユーザー名は空にできません")
+    }
+
+    "繰り返し回数が5を超える場合はエラーを返す" in {
+      val result = cmd.parse(Seq("--lines", "6"))
+      result.isLeft should be(true)
+      result.swap.toOption.get.toString should include("繰り返し回数は5以下にしてください")
+    }
+
+    "複数のバリデーションエラーが累積される" in {
+      val result = cmd.parse(Seq("--target", "", "--lines", "10"))
+      result.isLeft should be(true)
+      val errorMsg = result.swap.toOption.get.toString
+      errorMsg should include("ユーザー名は空にできません")
+      errorMsg should include("繰り返し回数は5以下にしてください")
+    }
+
     // 異常系■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
     "不正な値の場合はエラーを返す" in {
       cmd.parse(Seq("--lines", "abc")).isLeft should be(true)
