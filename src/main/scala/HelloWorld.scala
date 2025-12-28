@@ -11,7 +11,7 @@ import java.nio.file.Path
  *  で起動する。""で囲む必要があることに注意。割と起動時間があるのでsbt常時起動推奨
  */
 object HelloWorld
-    extends CommandApp(
+    extends CommandApp( // CommandAppを継承すると、mainに色々書かなくて良くなる
       name   = "hello-world",
       header = "Says hello and farewell!",
       main = {
