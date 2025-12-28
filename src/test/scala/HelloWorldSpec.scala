@@ -1,0 +1,64 @@
+import HelloWorldLogic.*
+import org.scalatest.freespec.AnyFreeSpec
+import org.scalatest.matchers.should.Matchers
+import com.monovore.decline.Command
+
+class HelloWorldSpec extends AnyFreeSpec with Matchers {
+
+  "outputOpts" - {
+    val cmd = Command("testCommandName", "testHeader")(outputOpts())
+    "オプションをなにも指定せず実行すると、ハロー world!になる" in {
+      val result = cmd.parse(Seq())
+      result.toOption should be(Some(List("ハロー world!")))
+    }
+
+    // targetオプション■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    "targetオプションを指定すると、あいさつにtargetが含まれる" in {
+      val result = cmd.parse(Seq("--target", "かきあげ"))
+      result.toOption should be(Some(List("ハロー かきあげ!")))
+    }
+
+    // linesオプション■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    "linesオプションを指定して指定回数分のメッセージを返す" in {
+      val result = cmd.parse(Seq("--lines", "3"))
+      result.toOption should be(Some(List("ハロー world!", "ハロー world!", "ハロー world!")))
+    }
+
+    "linesは短縮形の-nで実行できる" in {
+      val result = cmd.parse(Seq("-n", "3"))
+      result.toOption should be(Some(List("ハロー world!", "ハロー world!", "ハロー world!")))
+    }
+
+    "targetとlinesオプションを指定" in {
+      val result = cmd.parse(Seq("--target", "かきあげ", "--lines", "2"))
+      result.toOption should be(Some(List("ハロー かきあげ!", "ハロー かきあげ!")))
+    }
+
+    // quietオプション■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    "quietオプションを指定すると...を返す" in {
+      val result = cmd.parse(Seq("--quiet", "--lines", "5"))
+      result.toOption should be(Some(List("...")))
+    }
+
+    "quietオプションを指定すると、他のオプションは無視される" in {
+      val result = cmd.parse(Seq("ふぁいる", "--target", "かきあげ", "--quiet", "--lines", "5"))
+      result.toOption should be(Some(List("...")))
+    }
+
+    // 位置引数（file）のテスト■■■■■■■■■■■■■■■■■■■■■■■■■
+    "位置引数fileを指定すると、ファイル情報が追加される" in {
+      val result = cmd.parse(Seq("test.txt"))
+      result.toOption should be(Some(List("ハロー world!", "ファイルはtest.txt")))
+    }
+
+    "位置引数fileとtargetを指定" in {
+      val result = cmd.parse(Seq("--target", "かきあげ", "data.txt"))
+      result.toOption should be(Some(List("ハロー かきあげ!", "ファイルはdata.txt")))
+    }
+
+    // 異常系■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+    "不正な値の場合はエラーを返す" in {
+      cmd.parse(Seq("--lines", "abc")).isLeft should be(true)
+    }
+  }
+}
