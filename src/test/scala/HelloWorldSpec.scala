@@ -77,6 +77,19 @@ class HelloWorldSpec extends AnyFreeSpec with Matchers {
       result.toOption should be(Some(List("ハロー 伝説の勇者!", "ハロー 伝説の勇者!")))
     }
 
+    // 環境変数（prefix）のテスト■■■■■■■■■■■■■■■■■■■■■■■■■
+    "環境変数が設定されていない場合、デフォルトのプレフィックス「ハロー」が使用される" in {
+      val result = cmd.parse(Seq("--target", "world"))
+      result.toOption should be(Some(List("ハロー world!")))
+    }
+
+    "環境変数でプレフィックスを変更できる" in {
+      val env = Map("decline_HELLOWORLD_GREETING_PREFIX" -> "こんにちは〜〜")
+      // cmd.parseは第２引数にenvを取れる
+      val result = cmd.parse(Seq("--target", "かきあげ"), env)
+      result.toOption should be(Some(List("こんにちは〜〜 かきあげ!")))
+    }
+
     // 異常系■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
     "不正な値の場合はエラーを返す" in {
       cmd.parse(Seq("--lines", "abc")).isLeft should be(true)

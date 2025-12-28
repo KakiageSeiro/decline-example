@@ -54,6 +54,7 @@ object HelloWorldLogic {
      * 複数の異名(エピテット)を受け取る
      * `run --epithets "Scalaマスター" --epithets "チームビルディングうまい" --target かきあげ`
      * のように複数回指定できる
+     *
      * Opts.optionsはNonEmptyListを返す(必須かつ複数指定可能なオプションを想定)が、.orEmptyを使うことでList[String]に変換し必須ではないようにできる
      * 指定なしの場合は空リストになる
      *
@@ -61,24 +62,35 @@ object HelloWorldLogic {
      */
     val epithetsOpt: Opts[List[String]] =
       Opts.options[String]("epithets", short = "e", help = "異名を指定（複数可）").orEmpty
+
+    /**
+     * 環境変数から挨拶の接頭辞を取得する
+     * `decline_HELLOWORLD_GREETING_PREFIX=こんにちは` を設定すると「こんにちは world!」になる
+     * `decline_HELLOWORLD_GREETING_PREFIX="こんにちは" sbt "run --target かきあげ"`
+     *
+     * Opts.envで環境変数から値を取得できる
+     * 環境変数が設定されていない場合はデフォルト値"ハロー"が使用される
+     */
+    val prefixOpt: Opts[String] =
+      Opts.env[String]("decline_HELLOWORLD_GREETING_PREFIX", help = "挨拶の接頭辞").withDefault("ハロー")
   }
 
   import HelloWorldOpts.*
 
   def outputOpts(): Opts[List[String]] = {
-    (userOpt, quietOpt, linesOpt, maybeFilePathOpt, epithetsOpt).mapN { (user, quiet, lines, maybeFilePath, epithets) =>
-      generateOutput(user, quiet, lines, maybeFilePath, epithets)
+    (userOpt, quietOpt, linesOpt, maybeFilePathOpt, epithetsOpt, prefixOpt).mapN { (user, quiet, lines, maybeFilePath, epithets, prefix) =>
+      generateOutput(user, quiet, lines, maybeFilePath, epithets, prefix)
     }
   }
 
-  private def generateOutput(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String]): List[String] = {
+  private def generateOutput(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String], prefix: String): List[String] = {
     if (quiet) List("...")
     else {
       val fullName = epithets match {
         case Nil => user
         case list => list.mkString("で") + "の" + user
       }
-      val greetings = List.fill(lines)(s"ハロー $fullName!")
+      val greetings = List.fill(lines)(s"$prefix $fullName!")
       maybeFilePath match {
         case Some(filePath) => greetings :+ s"ファイルは$filePath"
         case None => greetings
