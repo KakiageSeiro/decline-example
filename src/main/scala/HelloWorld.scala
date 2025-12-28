@@ -49,16 +49,30 @@ object HelloWorldLogic {
   import java.nio.file.Path
   private val maybeFilePathOpt: Opts[Option[Path]] = Opts.argument[Path](metavar = "file").orNone
 
+  /**
+   *  複数の異名(エピテット)を受け取る
+   *  `run --epithets "Scalaマスター" --epithets "チームビルディングうまい" --target かきあげ`
+   *  のように複数回指定できる
+   *  Opts.optionsはNonEmptyListを返す(必須かつ複数指定可能なオプションを想定)が、.orEmptyを使うことでList[String]に変換し必須ではないようにできる
+   *  指定なしの場合は空リストになる
+   */
+  private val epithetsOpt: Opts[List[String]] =
+    Opts.options[String]("epithets", short = "e", help = "異名を指定（複数可）").orEmpty
+
   def outputOpts(): Opts[List[String]] = {
-    (userOpt, quietOpt, linesOpt, maybeFilePathOpt).mapN { (user, quiet, lines, maybeFilePath) =>
-      generateOutput(user, quiet, lines, maybeFilePath)
+    (userOpt, quietOpt, linesOpt, maybeFilePathOpt, epithetsOpt).mapN { (user, quiet, lines, maybeFilePath, epithets) =>
+      generateOutput(user, quiet, lines, maybeFilePath, epithets)
     }
   }
 
-  private def generateOutput(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path]): List[String] = {
+  private def generateOutput(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String]): List[String] = {
     if (quiet) List("...")
     else {
-      val greetings = List.fill(lines)(s"ハロー $user!")
+      val fullName = epithets match {
+        case Nil => user
+        case list => list.mkString("で") + "の" + user
+      }
+      val greetings = List.fill(lines)(s"ハロー $fullName!")
       maybeFilePath match {
         case Some(filePath) => greetings :+ s"ファイルは$filePath"
         case None => greetings

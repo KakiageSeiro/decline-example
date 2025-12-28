@@ -41,7 +41,7 @@ class HelloWorldSpec extends AnyFreeSpec with Matchers {
     }
 
     "quietオプションを指定すると、他のオプションは無視される" in {
-      val result = cmd.parse(Seq("ふぁいる", "--target", "かきあげ", "--quiet", "--lines", "5"))
+      val result = cmd.parse(Seq("ふぁいる", "--target", "かきあげ", "--quiet", "--lines", "5", "--epithets", "天才"))
       result.toOption should be(Some(List("...")))
     }
 
@@ -54,6 +54,27 @@ class HelloWorldSpec extends AnyFreeSpec with Matchers {
     "位置引数fileとtargetを指定" in {
       val result = cmd.parse(Seq("--target", "かきあげ", "data.txt"))
       result.toOption should be(Some(List("ハロー かきあげ!", "ファイルはdata.txt")))
+    }
+
+    // 異名（epithets）のテスト■■■■■■■■■■■■■■■■■■■■■■■■■
+    "epithetsを1つ指定すると、名前の前に異名が付く" in {
+      val result = cmd.parse(Seq("--epithets", "Scalaマスター", "--target", "かきあげ"))
+      result.toOption should be(Some(List("ハロー Scalaマスターのかきあげ!")))
+    }
+
+    "epithetsを複数指定すると、「で」で結合される" in {
+      val result = cmd.parse(Seq("--epithets", "Scalaマスター", "--epithets", "チームビルディングうまい", "--target", "かきあげ"))
+      result.toOption should be(Some(List("ハロー Scalaマスターでチームビルディングうまいのかきあげ!")))
+    }
+
+    "epithetsの短縮形-eが使える" in {
+      val result = cmd.parse(Seq("-e", "天才", "--target", "かきあげ"))
+      result.toOption should be(Some(List("ハロー 天才のかきあげ!")))
+    }
+
+    "epithetsとlinesを組み合わせ" in {
+      val result = cmd.parse(Seq("--epithets", "伝説", "--target", "勇者", "--lines", "2"))
+      result.toOption should be(Some(List("ハロー 伝説の勇者!", "ハロー 伝説の勇者!")))
     }
 
     // 異常系■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
