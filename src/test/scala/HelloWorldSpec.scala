@@ -5,8 +5,8 @@ import com.monovore.decline.Command
 
 class HelloWorldSpec extends AnyFreeSpec with Matchers {
 
-  "outputOpts" - {
-    val cmd = Command("testCommandName", "testHeader")(outputOpts())
+  "greetOpts" - {
+    val cmd = Command("testCommandName", "testHeader")(greetOpts())
     "オプションをなにも指定せず実行すると、ハロー world!になる" in {
       val result = cmd.parse(Seq())
       result.toOption should be(Some(List("ハロー world!")))
@@ -111,9 +111,33 @@ class HelloWorldSpec extends AnyFreeSpec with Matchers {
       errorMsg should include("繰り返し回数は5以下にしてください")
     }
 
+    "バリデーションを通過する正常なケース" in {
+      val result = cmd.parse(Seq("--target", "かきあげ", "--lines", "3"))
+      result.toOption should be(Some(List("ハロー かきあげ!", "ハロー かきあげ!", "ハロー かきあげ!")))
+    }
+
     // 異常系■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
     "不正な値の場合はエラーを返す" in {
       cmd.parse(Seq("--lines", "abc")).isLeft should be(true)
+    }
+  }
+
+  "farewellOpts" - {
+    val cmd = Command("testCommandName", "testHeader")(farewellOpts())
+
+    "targetオプションを指定すると、別れの挨拶が返る" in {
+      val result = cmd.parse(Seq("--target", "かきあげ"))
+      result.toOption should be(Some(List("さようなら かきあげ!")))
+    }
+
+    "targetオプションを指定しないとエラーになる" in {
+      val result = cmd.parse(Seq())
+      result.isLeft should be(true)
+    }
+
+    "異なる名前でも動作する" in {
+      val result = cmd.parse(Seq("--target", "世界"))
+      result.toOption should be(Some(List("さようなら 世界!")))
     }
   }
 }

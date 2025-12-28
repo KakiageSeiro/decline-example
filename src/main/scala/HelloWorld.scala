@@ -5,16 +5,27 @@ import java.nio.file.Path
 
 /**
  *  @see [[https://ben.kirw.in/decline/ ここのサンプルコードをもとにしているよ]]
- *  `sbt "run --target Kakiage"`
+ *  greetとfarewallの2種のサブコマンドがある
+ *  `sbt "run greet --target Kakiage"`
+ *  `sbt "run farewell --name Kakiage"`
  *  で起動する。""で囲む必要があることに注意。割と起動時間があるのでsbt常時起動推奨
  */
 object HelloWorld
     extends CommandApp(
       name   = "hello-world",
-      header = "Says hello!",
+      header = "Says hello and farewell!",
       main = {
         import HelloWorldLogic.*
-        outputOpts().map(_.foreach(println))
+
+        val greetCommand = Opts.subcommand("greet", "挨拶する") {
+          greetOpts()
+        }
+
+        val farewellCommand = Opts.subcommand("farewell", "別れの挨拶") {
+          farewellOpts()
+        }
+
+        (greetCommand orElse farewellCommand).map(_.foreach(println))
       }
     )
 
@@ -89,14 +100,20 @@ object HelloWorldLogic {
 
   import HelloWorldOpts.*
 
-  def outputOpts(): Opts[List[String]] = {
+  def greetOpts(): Opts[List[String]] = {
     // 各オプションの定義部分でバリデーションを行っているため、 ここではmapNで組み合わせるだけでエラーが自動的に累積される
     (userOpt, quietOpt, linesOpt, maybeFilePathOpt, epithetsOpt, prefixOpt).mapN { (user, quiet, lines, maybeFilePath, epithets, prefix) =>
-      generateOutput(user, quiet, lines, maybeFilePath, epithets, prefix)
+      generateGreeting(user, quiet, lines, maybeFilePath, epithets, prefix)
     }
   }
 
-  private def generateOutput(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String], prefix: String): List[String] = {
+  def farewellOpts(): Opts[List[String]] = {
+    Opts.option[String]("target", help = "別れを告げる対象の名前").map { target =>
+      List(s"さようなら $target!")
+    }
+  }
+
+  private def generateGreeting(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String], prefix: String): List[String] = {
     if (quiet) List("...")
     else {
       val fullName = epithets match {
