@@ -1,6 +1,7 @@
-import cats.syntax.all.*
 import cats.data.Validated
+import cats.syntax.all.*
 import com.monovore.decline.*
+
 import java.nio.file.Path
 
 /**
@@ -113,7 +114,7 @@ object HelloWorldLogic {
     }
   }
 
-  private def generateGreeting(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String], prefix: String): List[String] = {
+  def generateGreeting(user: String, quiet: Boolean, lines: Int, maybeFilePath: Option[Path], epithets: List[String], prefix: String): List[String] = {
     if (quiet) List("...")
     else {
       val fullName = epithets match {

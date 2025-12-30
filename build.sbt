@@ -10,3 +10,5 @@ lazy val root = (project in file("."))
 libraryDependencies += "com.monovore" %% "decline" % "2.5.0"
 
 libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % Test
+
+libraryDependencies += "org.scalacheck" %% "scalacheck" % "1.19.0" % "test"
